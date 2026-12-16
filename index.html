@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Gate Monthly Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17202a;--mut:#5d6b79;--line:#d5dbe1;--acc:#0f4c81;--ok:#1b7f4b;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{max-width:1040px;margin:0 auto;padding:16px}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea,button{font:inherit;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{min-height:120px;font-family:Consolas,monospace;font-size:13px}
+button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer;padding:8px 18px}button.alt{background:#fff;color:var(--acc)}button.bad{background:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--bad);font-weight:700}.msg{margin-top:10px;min-height:20px}.mut{color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#e3ebf3;font-size:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>Q-Gate Monthly Report</b><span id="who"></span></header>
+<main>
+<section id="login"><h2>Masuk</h2><p class="mut">Gunakan akun Google yang sudah didaftarkan Admin.</p><div id="gbtn"></div><div class="msg ng" id="lmsg"></div></section>
+<nav id="tabs" hidden></nav>
+
+<section id="p-over" hidden>
+  <h2>Ringkasan semua model</h2>
+  <div class="row"><div><label for="o-month">Bulan</label><input type="month" id="o-month"></div></div>
+  <div class="scroll"><table id="o-tab"></table></div><div class="msg" id="o-msg"></div>
+</section>
+
+<section id="p-input" hidden>
+  <h2>Input daily inspector</h2>
+  <div class="row">
+    <div><label for="i-model">Model</label><select id="i-model"></select></div>
+    <div><label for="i-date">Tanggal</label><input type="date" id="i-date"></div>
+    <div><label for="i-shift">Shift</label><select id="i-shift"><option>RED</option><option>WHITE</option></select></div>
+    <div><label for="i-part">Part</label><select id="i-part"></select></div>
+    <div><label for="i-tc">Total check (pcs)</label><input type="number" id="i-tc" min="0" step="1" inputmode="numeric"></div>
+  </div>
+  <div class="grid" id="i-def"></div>
+  <button id="i-save">Simpan input</button><div class="msg" id="i-msg"></div>
+</section>
+
+<section id="p-dash" hidden>
+  <h2>Dashboard bulanan</h2>
+  <div class="row">
+    <div><label for="d-model">Model</label><select id="d-model"></select></div>
+    <div><label for="d-month">Bulan</label><input type="month" id="d-month"></div>
+    <div><label for="d-shift">Shift</label><select id="d-shift"><option value="ALL">Semua shift</option><option value="RED">RED</option><option value="WHITE">WHITE</option></select></div>
+  </div>
+  <div id="d-sum" class="mut"></div>
+  <div class="scroll"><table id="d-week"></table></div>
+  <canvas id="d-chart" height="120" aria-label="Defect persen per minggu terhadap target"></canvas>
+  <h3>Trend pencapaian 12 bulan</h3>
+  <canvas id="d-trend" height="120" aria-label="Defect persen per bulan terhadap target"></canvas>
+  <h3>Top 3 defect</h3><div id="d-top"></div><div class="msg" id="d-msg"></div>
+</section>
+
+<section id="p-info" hidden><h2>Informasi defect</h2><div id="n-list"></div><div class="msg" id="n-msg"></div></section>
+
+<section id="p-set" hidden>
+  <h2>Pengaturan (Admin)</h2>
+  <h3>1. Model</h3>
+  <label for="s-models">Satu baris per model: KODE | LINE | CUSTOMER | TARGET DEFECT %</label>
+  <textarea id="s-models" placeholder="KODE | LINE | CUSTOMER | TARGET %"></textarea>
+  <button data-save="models">Simpan model</button>
+  <h3>2. Part per model</h3>
+  <div class="row"><div><label for="s-pm">Model</label><select id="s-pm"></select></div></div>
+  <label for="s-parts">Satu baris per part: NAMA PART | NOMOR PART (boleh tempel dari Excel dengan tanda |)</label>
+  <textarea id="s-parts" placeholder="NAMA PART | NOMOR PART"></textarea>
+  <button data-save="parts">Simpan part</button>
+  <h3>3. Jenis defect per model</h3>
+  <div class="row"><div><label for="s-dm">Model</label><select id="s-dm"></select></div></div>
+  <label for="s-defects">Satu baris per jenis defect</label>
+  <textarea id="s-defects" placeholder="NAMA DEFECT"></textarea>
+  <button data-save="defects">Simpan defect</button>
+  <h3>4. Pengguna</h3>
+  <label for="s-users">Satu baris per pengguna: EMAIL | ROLE | MODEL (* = semua, atau D37D,560B). Role: inspector, grouphead, staffqa, admin, production</label>
+  <textarea id="s-users" placeholder="EMAIL | ROLE | MODEL"></textarea>
+  <button data-save="users">Simpan pengguna</button>
+  <div class="msg" id="s-msg"></div>
+</section>
+</main>
+
+<script>
+// ===== ISI DUA BARIS INI =====
+const API_URL = 'https://script.google.com/macros/s/GANTI/exec';
+const CLIENT_ID = 'GANTI_DENGAN_CLIENT_ID.apps.googleusercontent.com';
+// =============================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => (v * 100).toFixed(2) + '%';
+const ROLE = { inspector:'Inspector', grouphead:'Group Head', staffqa:'Staff QA', admin:'Admin', production:'Produksi' };
+const PAGES = ['p-over','p-input','p-dash','p-info','p-set'];
+let token = '', cfg = null, SET = null, charts = {};
+const mod = c => cfg.models.find(m => m.model === c);
+const mopts = () => cfg.models.map(m => `<option value="${esc(m.model)}">${esc(m.model)} - ${esc(m.line)}</option>`).join('');
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+
+async function api(action, data = {}) {
+  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({ action, token, ...data }) });
+  const j = await res.json();
+  if (!j.ok) { if (/Login|Token/.test(j.error)) logout(); throw new Error(j.error); }
+  return j.data;
+}
+function logout() { token = ''; cfg = null; $('login').hidden = false; $('tabs').hidden = true; PAGES.forEach(i => $(i).hidden = true); $('who').textContent = ''; }
+function say(id, t, bad) { const e = $(id); e.textContent = t; e.className = 'msg ' + (bad ? 'ng' : 'ok'); }
+function draw(id, conf) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), conf); }
+
+window.onload = () => {
+  const t = setInterval(() => {
+    if (!window.google || !google.accounts) return; clearInterval(t);
+    google.accounts.id.initialize({ client_id:CLIENT_ID, callback:async r => { token = r.credential; try { await start(); } catch (e) { $('lmsg').textContent = e.message; } } });
+    google.accounts.id.renderButton($('gbtn'), { theme:'outline', size:'large' });
+  }, 200);
+};
+
+async function start() {
+  cfg = await api('config'); const r = cfg.role;
+  $('login').hidden = true; $('who').textContent = cfg.email + ' (' + ROLE[r] + ')';
+  const tabs = [];
+  if (r !== 'production') tabs.push(['p-over','Ringkasan'], ['p-input','Input daily'], ['p-dash','Dashboard']);
+  if (r !== 'inspector') tabs.push(['p-info','Informasi defect']);
+  if (r === 'admin') tabs.push(['p-set','Pengaturan']);
+  $('tabs').hidden = false; $('tabs').innerHTML = tabs.map(t => `<button data-p="${t[0]}">${t[1]}</button>`).join('');
+  $('tabs').onclick = e => { if (e.target.dataset.p) show(e.target.dataset.p); };
+  if (r !== 'production') initInput();
+  ['d-model'].forEach(i => $(i).innerHTML = mopts());
+  show(tabs[0][0]);
+}
+function show(p) {
+  PAGES.forEach(i => $(i).hidden = i !== p);
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  ({ 'p-over':loadOver, 'p-dash':loadDash, 'p-info':loadInfo, 'p-set':loadSet }[p] || (() => {}))();
+}
+const noModel = id => { say(id, 'Belum ada model yang bisa Anda akses. Hubungi Admin.', true); };
+
+/* ---- Ringkasan ---- */
+async function loadOver() {
+  if (!$('o-month').value) $('o-month').value = thisMonth(); $('o-month').onchange = loadOver;
+  try {
+    const L = await api('overview', { month:$('o-month').value });
+    $('o-tab').innerHTML = '<tr><th>Model</th><th>Line</th><th>Check</th><th>Defect %</th><th>Target</th><th>Status</th><th>Defect tertinggi</th><th>Informasi</th><th></th></tr>' +
+      L.map(x => `<tr><td>${esc(x.model)}</td><td>${esc(x.line)}</td><td>${x.tc}</td><td>${pct(x.pct)}</td><td>${pct(x.target)}</td>
+      <td class="${x.tc ? (x.pct <= x.target ? 'ok' : 'ng') : 'mut'}">${x.tc ? (x.pct <= x.target ? 'OK' : 'NG') : '-'}</td><td>${esc(x.top)}</td>
+      <td>${x.infos.length ? x.infos.map(i => `<span class="tag">${esc(i.status)}</span>`).join(' ') : '<span class="mut">belum dikirim</span>'}</td>
+      <td><button class="alt" data-open="${esc(x.model)}">Buka</button></td></tr>`).join('');
+    $('o-tab').onclick = e => { if (e.target.dataset.open) { $('d-model').value = e.target.dataset.open; $('d-month').value = $('o-month').value; show('p-dash'); } };
+    say('o-msg', L.length ? '' : 'Belum ada model.', !L.length);
+  } catch (e) { say('o-msg', e.message, true); }
+}
+
+/* ---- Input daily ---- */
+function initInput() {
+  $('i-model').innerHTML = mopts(); $('i-date').value = new Date().toISOString().slice(0, 10);
+  $('i-model').onchange = fillInput; ['i-date','i-shift','i-part'].forEach(i => $(i).onchange = loadEntry);
+  $('i-save').onclick = saveEntry; fillInput();
+}
+function fillInput() {
+  const m = mod($('i-model').value); if (!m) return noModel('i-msg');
+  $('i-part').innerHTML = m.parts.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+  $('i-def').innerHTML = m.defects.map((d, i) => `<div><label for="df${i}">${esc(d)}</label><input type="number" id="df${i}" min="0" step="1" inputmode="numeric"></div>`).join('');
+  loadEntry();
+}
+async function loadEntry() {
+  const m = mod($('i-model').value); if (!m || !$('i-part').value) return;
+  try {
+    const e = await api('getEntry', { model:m.model, date:$('i-date').value, shift:$('i-shift').value, part:$('i-part').value });
+    $('i-tc').value = e.tc || ''; m.defects.forEach((d, i) => $('df' + i).value = e.defects[d] || ''); say('i-msg', '');
+  } catch (e) { say('i-msg', e.message, true); }
+}
+async function saveEntry() {
+  const m = mod($('i-model').value); if (!m) return; const defects = {}; let sum = 0;
+  m.defects.forEach((d, i) => { const v = Number($('df' + i).value || 0); defects[d] = v; sum += v; });
+  const tc = Number($('i-tc').value || 0);
+  if (sum > tc && !confirm('Total defect (' + sum + ') lebih besar dari total check (' + tc + '). Tetap simpan?')) return;
+  try { await api('saveDaily', { model:m.model, date:$('i-date').value, shift:$('i-shift').value, part:$('i-part').value, tc, defects }); say('i-msg', 'Tersimpan.'); }
+  catch (e) { say('i-msg', e.message, true); }
+}
+
+/* ---- Dashboard ---- */
+async function loadDash() {
+  if (!$('d-month').value) $('d-month').value = thisMonth();
+  ['d-model','d-month','d-shift'].forEach(i => $(i).onchange = loadDash);
+  const q = { model:$('d-model').value, month:$('d-month').value, shift:$('d-shift').value };
+  if (!q.model) return noModel('d-msg');
+  try {
+    const [s, t] = await Promise.all([api('dashboard', q), api('trend', q)]);
+    $('d-sum').textContent = `Total check ${s.tc.toLocaleString('id-ID')} pcs, defect ${s.df.toLocaleString('id-ID')} pcs, defect ${pct(s.pct)} (target ${pct(s.target)})`;
+    $('d-week').innerHTML = '<tr><th>Minggu</th><th>Check</th><th>Defect</th><th>Defect %</th><th>Status</th></tr>' + s.weeks.map(w =>
+      `<tr><td>Week ${w.week} (${w.from}-${w.to})</td><td>${w.tc}</td><td>${w.df}</td><td>${pct(w.pct)}</td><td class="${w.tc ? (w.pct <= s.target ? 'ok' : 'ng') : 'mut'}">${w.tc ? (w.pct <= s.target ? 'OK' : 'NG') : '-'}</td></tr>`).join('');
+    draw('d-chart', { data:{ labels:s.weeks.map(w => 'Week ' + w.week), datasets:[
+      { type:'bar', label:'Defect %', data:s.weeks.map(w => +(w.pct * 100).toFixed(2)), backgroundColor:'#0f4c81' },
+      { type:'line', label:'Target %', data:s.weeks.map(() => s.target * 100), borderColor:'#b3261e', borderDash:[6, 4], pointRadius:0 }] },
+      options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'%' } } } } });
+    draw('d-trend', { data:{ labels:t.months.map(m => m.month), datasets:[
+      { type:'line', label:'Defect % per bulan', data:t.months.map(m => m.tc ? +(m.pct * 100).toFixed(2) : null), borderColor:'#0f4c81', backgroundColor:'#0f4c81', tension:.2, spanGaps:true },
+      { type:'line', label:'Target %', data:t.months.map(() => t.target * 100), borderColor:'#b3261e', borderDash:[6, 4], pointRadius:0 }] },
+      options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'%' } } } } });
+    const mgr = ['grouphead','staffqa','admin'].includes(cfg.role) && q.shift === 'ALL';
+    $('d-top').innerHTML = s.top.length ? s.top.map((x, i) => `<div class="card"><b>#${i + 1} ${esc(x.defect)}</b> - ${x.qty} pcs<br><span class="mut">Part tertinggi: ${esc(x.part)} (${esc(x.partNo)}), ${x.partQty} pcs</span>
+      ${mgr ? `<br><button data-send="${i + 1}" style="margin-top:8px">Kirim ke Produksi</button>` : ''}</div>`).join('') : '<p class="mut">Belum ada data defect pada pilihan ini.</p>';
+    $('d-top').onclick = async e => { const r = e.target.dataset.send; if (!r || !confirm('Kirim informasi defect rank ' + r + ' model ' + q.model + ' ke produksi?')) return;
+      try { await api('infoCreate', { model:q.model, month:q.month, rank:r }); say('d-msg', 'Terkirim. Email notifikasi dikirim ke produksi.'); } catch (x) { say('d-msg', x.message, true); } };
+    say('d-msg', '');
+  } catch (e) { say('d-msg', e.message, true); }
+}
+
+/* ---- Informasi defect ---- */
+async function loadInfo() {
+  try {
+    const list = await api('infoList'), prod = cfg.role === 'production', ver = ['grouphead','admin'].includes(cfg.role);
+    $('n-list').innerHTML = list.length ? list.map(x => `<div class="card" data-id="${esc(x.id)}">
+      <b>${esc(x.id)}</b> <span class="tag">${esc(x.status)}</span> <span class="mut">balas sebelum ${esc(x.replyUntil)}</span><br>
+      Model ${esc(x.model)}: ${esc(x.defect)} - ${esc(x.part)} (${esc(x.partNo)}), ${esc(x.qty)} pcs
+      ${prod && ['Terkirim', 'Dibalas'].includes(x.status) ? `
+        <div class="row" style="margin-top:10px">
+          <div><label>Corrective action</label><textarea class="f-c">${esc(x.corrective)}</textarea></div>
+          <div><label>Preventive action</label><textarea class="f-p">${esc(x.preventive)}</textarea></div>
+          <div><label>Effective from</label><input class="f-e" value="${esc(x.effective)}"></div>
+          <div><label>ECI no / tanggal</label><input class="f-i" value="${esc(x.eci)}"></div></div>
+        <button data-reply="1">Simpan balasan</button>` : `
+        <p class="mut">Corrective: ${esc(x.corrective) || '-'}<br>Preventive: ${esc(x.preventive) || '-'}<br>Effective: ${esc(x.effective) || '-'} | ECI: ${esc(x.eci) || '-'}<br>Dibalas: ${esc(x.repliedBy) || '-'} ${esc(x.repliedAt)}</p>`}
+      ${ver && x.status === 'Dibalas' ? '<button data-ver="OK">Verifikasi OK (Close)</button> <button class="bad" data-ver="NG">NG (kembalikan)</button>' : ''}
+    </div>`).join('') : '<p class="mut">Belum ada informasi defect.</p>';
+  } catch (e) { say('n-msg', e.message, true); }
+}
+$('n-list').onclick = async e => {
+  const card = e.target.closest('.card'); if (!card) return; const id = card.dataset.id;
+  try {
+    if (e.target.dataset.reply) await api('infoReply', { id, corrective:card.querySelector('.f-c').value, preventive:card.querySelector('.f-p').value, effective:card.querySelector('.f-e').value, eci:card.querySelector('.f-i').value });
+    else if (e.target.dataset.ver) await api('infoVerify', { id, conclusion:e.target.dataset.ver });
+    else return;
+    say('n-msg', 'Tersimpan.'); loadInfo();
+  } catch (x) { say('n-msg', x.message, true); }
+};
+
+/* ---- Pengaturan ---- */
+const lines = a => a.map(r => r.join(' | ')).join('\n');
+const parse = t => t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]);
+async function loadSet() {
+  try {
+    SET = await api('getSettings');
+    $('s-models').value = lines(SET.models); $('s-users').value = lines(SET.users);
+    const opts = SET.models.map(m => `<option>${esc(m[0])}</option>`).join('');
+    $('s-pm').innerHTML = opts; $('s-dm').innerHTML = opts; fillSetLists(); say('s-msg', '');
+  } catch (e) { say('s-msg', e.message, true); }
+}
+function fillSetLists() { $('s-parts').value = lines(SET.parts[$('s-pm').value] || []); $('s-defects').value = lines(SET.defects[$('s-dm').value] || []); }
+$('s-pm').onchange = fillSetLists; $('s-dm').onchange = fillSetLists;
+$('p-set').onclick = async e => {
+  const sec = e.target.dataset.save; if (!sec) return;
+  const src = { models:'s-models', parts:'s-parts', defects:'s-defects', users:'s-users' }[sec];
+  const model = sec === 'parts' ? $('s-pm').value : sec === 'defects' ? $('s-dm').value : undefined;
+  if (!confirm('Simpan perubahan ' + sec + (model ? ' untuk model ' + model : '') + '? Daftar lama diganti dengan isi kotak ini.')) return;
+  try { await api('saveSettings', { section:sec, model, lines:parse($(src).value) });
+    cfg = await api('config'); $('d-model').innerHTML = mopts(); $('i-model').innerHTML = mopts(); fillInput(); await loadSet(); say('s-msg', 'Tersimpan.');
+  } catch (x) { say('s-msg', x.message, true); }
+};
+</script>
+</body>
+</html>

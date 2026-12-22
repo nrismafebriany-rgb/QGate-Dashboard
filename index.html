@@ -87,7 +87,14 @@ button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);curso
   <h3>Top 3 defect</h3><div id="d-top"></div><div class="msg" id="d-msg"></div>
 </section>
 
-<section id="p-info" hidden><h2>Informasi defect</h2><div id="n-list"></div><div class="msg" id="n-msg"></div><div id="n-form" class="scroll"></div></section>
+<section id="p-info" hidden><h2>Informasi defect</h2>
+  <div class="row">
+    <div><label for="n-month">Bulan (kosongkan = semua)</label><input type="month" id="n-month"></div>
+    <div><label for="n-model">Model</label><select id="n-model"></select></div>
+    <div><label for="n-status">Status</label><select id="n-status"><option value="">Semua</option><option>Draft</option><option>Terkirim</option><option>Dibalas</option><option>Closed</option><option value="late">Terlambat</option></select></div>
+  </div>
+  <div id="n-act" style="margin-bottom:10px"></div><p class="mut" id="n-count"></p>
+  <div id="n-list"></div><div class="msg" id="n-msg"></div><div id="n-form" class="scroll"></div></section>
 
 <section id="p-set" hidden>
   <h2>Pengaturan (Admin)</h2>
@@ -126,7 +133,7 @@ button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);curso
 const API_URL = 'https://script.google.com/macros/s/AKfycbz2EjhFfZ9gwrOymG4iY9pSllWtH80hFpnmJRJJcfhd7A37SyPEPjijmLEFv9h2dDAM/exec';
 const CLIENT_ID = '712469974051-mga8dfdn0klfts2p2b0hj5jk703ob0qv.apps.googleusercontent.com';
 // =============================
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);  
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = v => (v * 100).toFixed(2) + '%';
 const ROLE = { inspector:'Inspector', grouphead:'Group Head', staffqa:'Staff QA', admin:'Admin', production:'Produksi', prodhead:'Atasan Produksi', manager:'Manager' };
@@ -308,16 +315,40 @@ const GROUPS = [['production', 'Produksi'], ['ghqc', 'GH QC'], ['qa', 'Staff QA'
 const CHECKS = ['DIMENTION', 'FITTING', 'SOP (PROD)', 'QIS (INSP)', 'OTHERS'];
 const isQ = () => ['grouphead', 'staffqa', 'admin'].includes(cfg.role);
 const fmtD = s => { if (!s) return ''; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? esc(s) : d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'2-digit' }).replace(/ /g, '-'); };
+const isLate = x => x.status === 'Terkirim' && x.replyUntil && x.replyUntil < new Date().toISOString().slice(0, 10);
+const filtered = () => { const mo = $('n-month').value, md = $('n-model').value, st = $('n-status').value;
+  return INFOS.filter(x => (!mo || x.month === mo) && (!md || x.model === md) && (!st || (st === 'late' ? isLate(x) : x.status === st))); };
+function renderList() {
+  const L = filtered(); $('n-count').textContent = L.length + ' dari ' + INFOS.length + ' informasi';
+  $('n-list').innerHTML = L.length ? '<div class="scroll"><table><tr><th>Bulan</th><th>ID</th><th>Model</th><th>Defect</th><th>Part</th><th>Pos</th><th>Qty</th><th>Status</th><th>Balas sebelum</th><th></th></tr>' + L.map(x =>
+    `<tr><td>${esc(x.month)}</td><td>${esc(x.id)}</td><td>${esc(x.model)}</td><td>${esc(x.defect)}</td><td>${esc(x.part)}</td><td>${esc(x.pos)}</td><td>${esc(x.qty)}</td><td><span class="tag">${esc(x.status)}</span>${isLate(x) ? ' <span class="c-ng" style="padding:1px 6px;border-radius:8px">TERLAMBAT</span>' : ''}</td><td>${fmtD(x.replyUntil)}</td><td><button class="alt" data-open="${esc(x.id)}">Buka form</button></td></tr>`).join('') + '</table></div>'
+    : '<p class="mut">Tidak ada informasi defect pada filter ini.</p>';
+}
 async function loadInfo() {
   const want = openId; openId = '';
   try {
     INFOS = await api('infoList');
-    $('n-list').innerHTML = INFOS.length ? '<div class="scroll"><table><tr><th>ID</th><th>Model</th><th>Defect</th><th>Part</th><th>Qty</th><th>Status</th><th>Balas sebelum</th><th></th></tr>' + INFOS.map(x =>
-      `<tr><td>${esc(x.id)}</td><td>${esc(x.model)}</td><td>${esc(x.defect)}</td><td>${esc(x.part)}</td><td>${esc(x.qty)}</td><td><span class="tag">${esc(x.status)}</span></td><td>${fmtD(x.replyUntil)}</td><td><button class="alt" data-open="${esc(x.id)}">Buka form</button></td></tr>`).join('') + '</table></div>' : '<p class="mut">Belum ada informasi defect.</p>';
-    $('n-list').onclick = e => { if (e.target.dataset.open) openForm(e.target.dataset.open); };
+    if (!$('n-model').options.length) {
+      $('n-model').innerHTML = '<option value="">Semua model</option>' + cfg.models.map(m => `<option>${esc(m.model)}</option>`).join('');
+      ['n-month', 'n-model', 'n-status'].forEach(i => $(i).onchange = renderList);
+      $('n-act').innerHTML = (isQ() ? '<button data-new="1">Buat informasi baru</button> ' : '') + '<button class="alt" data-csv="1">Unduh CSV (sesuai filter)</button>';
+    }
+    if (want) ['n-month', 'n-model', 'n-status'].forEach(i => $(i).value = '');
+    renderList(); $('n-list').onclick = e => { if (e.target.dataset.open) openForm(e.target.dataset.open); };
     if (want) openForm(want); else $('n-form').innerHTML = '';
   } catch (e) { say('n-msg', e.message, true); }
 }
+$('n-act').onclick = async e => {
+  if (e.target.dataset.csv) {
+    const K = ['month','id','model','defect','part','partNo','qty','pos','posQty','status','createdAt','replyUntil','corrective','preventive','effective','eci','repliedBy','repliedAt','conclusion','verifiedBy'];
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', csv = '\ufeff' + K.join(',') + '\n' + filtered().map(x => K.map(k => q(x[k])).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = 'informasi-defect.csv'; a.click();
+  } else if (e.target.dataset.new) {
+    const mo = $('n-month').value, md = $('n-model').value; if (!mo || !md) return say('n-msg', 'Pilih bulan dan model pada filter di atas dulu.', true);
+    const rk = prompt('Defect rank berapa yang dibuatkan informasi? (1-3)', '1'); if (!rk) return;
+    try { const o = await api('infoCreate', { model:md, month:mo, rank:rk }); openId = o.id; loadInfo(); } catch (x) { say('n-msg', x.message, true); }
+  }
+};
 function formHtml(x) {
   const m = mod(x.model) || {}, q = isQ(), prod = cfg.role === 'production', ver = ['grouphead', 'admin'].includes(cfg.role);
   const e1 = q && ['Draft', 'Terkirim'].includes(x.status), e2 = prod && ['Terkirim', 'Dibalas'].includes(x.status), e3 = q && x.status === 'Dibalas';
@@ -367,7 +398,7 @@ function formHtml(x) {
   ${e1 ? `<button data-a="save">Simpan draft</button> <label class="chk">Foto sketsa: <input type="file" accept="image/*" class="f-photo"></label><br><br>` : ''}
   ${e2 ? '<button data-a="reply">Simpan balasan produksi</button> ' : ''}
   ${e3 && ver ? '<button data-a="ok">Verifikasi OK (Close)</button> <button class="bad" data-a="ng">NG (kembalikan)</button> ' : ''}
-  <button class="alt" onclick="window.print()">Cetak / PDF</button>
+  <button class="alt" onclick="window.print()">Cetak / PDF</button> <button class="alt" data-a="log">Riwayat perubahan</button><div id="n-log" class="scroll" style="margin-top:10px"></div>
   ${q && x.status !== 'Closed' ? `<div style="margin-top:14px"><b>Kirim ke email:</b><br>${GROUPS.map(g => `<label class="chk"><input type="checkbox" class="sg-ck" value="${g[0]}" checked>${g[1]}</label>`).join('')}<br><button data-a="send">Kirim ke email</button></div>` : ''}
  </div>`;
 }
@@ -379,6 +410,9 @@ $('n-form').onclick = async e => {
   const a = e.target.dataset.a, f = e.target.closest('#n-form'), id = f.querySelector('.fm').dataset.id, v = s => f.querySelector(s).value;
   if (!a) return;
   try {
+    if (a === 'log') {
+      const L = await api('infoLog', { id }); $('n-log').innerHTML = L.length ? '<table><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Perubahan</th></tr>' + L.map(x => `<tr><td>${esc(x.ts)}</td><td>${esc(x.by)}</td><td>${esc(x.action)}</td><td style="white-space:normal;text-align:left">${esc(x.detail)}</td></tr>`).join('') + '</table>' : '<p class="mut">Belum ada riwayat.</p>'; return;
+    }
     if (a === 'save') await api('infoSave', { id, cause:v('.f-cause'), improve:v('.f-imp'), replyUntil:v('.f-due') });
     else if (a === 'reply') await api('infoReply', { id, corrective:v('.f-cor'), preventive:v('.f-pre'), effective:v('.f-eff'), eci:v('.f-eci') });
     else if (a === 'ok' || a === 'ng') await api('infoVerify', { id, conclusion:a.toUpperCase(), checks:[...f.querySelectorAll('.f-ck:checked')].map(c => c.value).join(','), comment:v('.f-com') });

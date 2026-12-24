@@ -10,9 +10,14 @@
 :root{--bg:#eef1f4;--card:#fff;--ink:#17202a;--mut:#5d6b79;--line:#d5dbe1;--acc:#0f4c81;--ok:#1b7f4b;--bad:#b3261e}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--acc);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-main{max-width:1040px;margin:0 auto;padding:16px}
-nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink)}
-nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{flex:1;min-width:0;padding:16px}
+#layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+#tabs{width:214px;flex:none;position:sticky;top:0;padding:16px 0 16px 16px;display:flex;flex-direction:column;gap:6px}
+#tabs button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+#tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(max-width:820px){#layout{flex-direction:column}#tabs{width:100%;position:static;flex-direction:row;overflow-x:auto;padding:12px 16px 0}#tabs button{white-space:nowrap;width:auto}}
+.rec input{min-width:54px;padding:4px;min-height:36px;text-align:center}.rec select{min-height:36px;padding:2px}.rec th{font-size:11px;white-space:normal}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.kpi>div{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.kpi b{display:block;font-size:21px;margin:2px 0}.kpi small{color:var(--mut)}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
 h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
 input,select,textarea,button{font:inherit;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:100%}
@@ -31,17 +36,24 @@ button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);curso
 .fm .circ{border:1px solid #222;border-radius:50%;padding:6px 10px;font-weight:700}.fm .sg{border:1px solid #222;height:44px;display:flex;align-items:center;justify-content:center;font-size:10px}
 .fm .ok{background:#cfeedd}.fm .no{background:#f6c9c6}.fm h1{font:700 20px Georgia,serif;margin:0}
 @media print{body *{visibility:hidden}#n-form .fm,#n-form .fm *{visibility:visible}#n-form .fm{position:absolute;left:0;top:0;width:100%}.fm textarea,.fm input.f{border:none}}
+.mrep{background:#fff;border:1px solid var(--line);padding:14px;color:#111}.mh{display:grid;grid-template-columns:210px 1fr 310px;gap:12px;align-items:center;margin-bottom:12px}
+.mlogo img{height:60px;display:block}.mlogo b{display:block;margin-top:4px}.mlogo i{color:#444}.mtitle{text-align:center}.mtitle h1{margin:0;font:900 34px Impact,'Arial Black',sans-serif;letter-spacing:1px}.mtitle b{display:block;font-size:17px}.mtitle div{color:#6b8fb5;font-weight:700;margin-top:6px}
+.mtag{display:inline-block;background:#9dc3e6;border:1px solid #6b9bc8;font-weight:700;padding:6px 14px;margin-bottom:6px}.mbox{background:#9dc3e6;border:1px solid #6b9bc8;padding:12px;text-align:center;font-weight:700;margin-bottom:12px}
+.mt{margin:6px 0}.mt th{background:#9dc3e6;color:#111;font-size:12px}.mt td,.mt th{padding:4px 6px;border:1px solid #888;text-align:center}.mt td:first-child{background:#cfe2f3;font-weight:700;text-align:left}.mt input{min-height:30px;padding:2px 4px;text-align:center}
+.mrow{display:grid;grid-template-columns:1fr 230px;gap:12px}.mrow2{display:grid;grid-template-columns:1fr 1.5fr 230px;gap:12px;margin-top:14px}.mp td{white-space:normal;text-align:left;vertical-align:top;min-width:120px;height:46px}
+@media(max-width:900px){.mh,.mrow,.mrow2{grid-template-columns:1fr}}
+@media print{body.pm *{visibility:hidden}body.pm #m-rep,body.pm #m-rep *{visibility:visible}body.pm #m-rep{position:absolute;left:0;top:0;width:100%;border:none}body.pm #m-rep input{border:none;background:transparent}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><b>Q-Gate Monthly Report</b><span id="who"></span></header>
+<div id="layout"><nav id="tabs" hidden></nav>
 <main>
 <section id="login"><h2>Masuk</h2>
   <div class="row"><div><label for="l-user">Username / email</label><input id="l-user" autocomplete="username"></div><div><label for="l-pass">Password</label><input type="password" id="l-pass" autocomplete="current-password"></div></div>
   <button id="l-go">Masuk dengan password</button>
   <p class="mut" style="margin:14px 0 8px">atau, jika akun Anda terdaftar dengan email Google:</p><div id="gbtn"></div><div class="msg ng" id="lmsg"></div></section>
-<nav id="tabs" hidden></nav>
 
 <section id="p-over" hidden>
   <h2>Ringkasan semua model</h2>
@@ -50,41 +62,89 @@ button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);curso
 </section>
 
 <section id="p-input" hidden>
-  <h2>Input daily inspector</h2>
+  <h2>Daily Record of Data Defect <span class="mut" style="font-size:12px">FM-QA-005</span></h2>
   <div class="row">
-    <div><label for="i-model">Model</label><select id="i-model"></select></div>
+    <div><label for="i-model">Line / model</label><select id="i-model"></select></div>
     <div><label for="i-date">Tanggal</label><input type="date" id="i-date"></div>
-    <div><label for="i-shift">Shift</label><select id="i-shift"><option>RED</option><option>WHITE</option></select></div>
-    <div><label for="i-part">Part</label><select id="i-part"></select></div>
-    <div><label for="i-tc">Total check (pcs)</label><input type="number" id="i-tc" min="0" step="1" inputmode="numeric"></div>
+    <div><label for="i-shift">Shift</label><select id="i-shift"><option value="RED">RED</option><option value="WHITE">WHITE</option><option value="NON">NON SHIFT</option></select></div>
   </div>
-  <div class="grid" id="i-def"></div>
-  <button id="i-save">Simpan input</button><div class="msg" id="i-msg"></div>
+  <p class="mut">Cara isi: tulis TOTAL CHECK, lalu jumlah NG di kolom waktu DAN kolom jenis defect. CEK "BEDA" = total waktu tidak sama dengan total jenis defect.</p>
+  <div class="scroll"><table id="i-tab" class="rec"></table></div>
+  <button id="i-save" style="margin-top:10px">Simpan daily record</button><div class="msg" id="i-msg"></div>
+  <h3>Pareto 3 defect tertinggi</h3><div class="scroll"><table id="i-par"></table></div>
 </section>
 
-<section id="p-dash" hidden>
-  <h2>Dashboard bulanan</h2>
-  <div class="row">
-    <div><label for="d-model">Model</label><select id="d-model"></select></div>
-    <div><label for="d-month">Bulan</label><input type="month" id="d-month"></div>
-    <div><label for="d-shift">Shift</label><select id="d-shift"><option value="ALL">Semua shift</option><option value="RED">RED</option><option value="WHITE">WHITE</option></select></div>
+<section id="p-year" hidden>
+  <h2>Trend Tahunan</h2>
+  <div class="row"><div><label for="y-model">Model</label><select id="y-model"></select></div><div><label for="y-year">Tahun</label><input type="number" id="y-year" min="2020" max="2100"></div>
+    <div><label for="y-shift">Shift</label><select id="y-shift"><option value="ALL">Semua shift</option><option value="RED">RED</option><option value="WHITE">WHITE</option><option value="NON">NON SHIFT</option></select></div></div>
+  <div class="kpi" id="y-kpi"></div><p id="y-sum"></p>
+  <h3>Defect % per bulan terhadap target</h3><p class="mut">Hijau = achieve, kuning = melebihi target tipis, merah = melebihi target jauh, abu-abu = belum ada data.</p><canvas id="y-m" height="120"></canvas>
+  <h3>Defect penyebab terbanyak setahun</h3><canvas id="y-d" height="130"></canvas>
+  <h3>Peta panas: kapan tiap defect paling sering muncul</h3><p class="mut">Semakin merah, semakin banyak defect (pcs) pada bulan itu.</p><div class="scroll"><table id="y-h"></table></div>
+  <div id="y-posbox" hidden><h3>Kontribusi pos proses</h3><canvas id="y-p" height="120"></canvas></div><div class="msg" id="y-msg"></div>
+</section>
+
+<section id="p-week" hidden>
+  <h2>Monitoring Daily Pareto Defect (1 Minggu)</h2>
+  <div class="row"><div><label for="w-model">Model</label><select id="w-model"></select></div><div><label for="w-date">Tanggal dalam minggu</label><input type="date" id="w-date"></div></div>
+  <p class="mut" id="w-per"></p><div class="scroll"><table id="w-tab"></table></div>
+  <button id="w-pick" class="alt" style="margin:10px 0">Simpan pilihan 3 defect untuk minggu ini</button>
+  <canvas id="w-chart" height="110" aria-label="Persen NG harian tiga defect terpilih"></canvas><div class="msg" id="w-msg"></div>
+</section>
+
+<section id="p-fix" hidden>
+  <h2>Rekap Informasi &amp; Activity Perbaikan Defect</h2>
+  <div class="row"><div><label for="f-model">Model</label><select id="f-model"></select></div><div><label for="f-date">Tanggal</label><input type="date" id="f-date"></div>
+    <div><label for="f-shift">Shift</label><select id="f-shift"><option value="ALL">Semua shift</option><option value="RED">RED</option><option value="WHITE">WHITE</option><option value="NON">NON SHIFT</option></select></div></div>
+  <h3>A. Informasi problem (otomatis dari Daily Record)</h3><div class="scroll"><table id="f-a"></table></div>
+  <h3>B. Activity perbaikan per departemen</h3><div class="scroll"><table id="f-b"></table></div>
+  <div class="card" id="f-form" style="margin-top:12px"><b>Tambah / ubah activity</b>
+    <div class="row" style="margin-top:8px">
+      <div><label for="f-dept">Departemen</label><select id="f-dept"></select></div><div><label for="f-prob">No problem</label><select id="f-prob"><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="f-4m">Kategori 4M</label><select id="f-4m"></select></div><div><label for="f-status">Status</label><select id="f-status"></select></div>
+      <div><label for="f-pic">PIC</label><input id="f-pic"></div><div><label for="f-target">Target</label><input type="date" id="f-target"></div></div>
+    <div class="row"><div><label for="f-cause">Analisa penyebab (4M)</label><textarea id="f-cause" style="min-height:70px"></textarea></div><div><label for="f-temp">Tindakan sementara</label><textarea id="f-temp" style="min-height:70px"></textarea></div>
+      <div><label for="f-perm">Tindakan permanen</label><textarea id="f-perm" style="min-height:70px"></textarea></div></div>
+    <div class="row"><div><label for="f-ver">Verifikasi QA (wajib sebelum Close)</label><input id="f-ver"></div><div><label for="f-rec">Paraf penerima</label><input id="f-rec"></div></div>
+    <button id="f-save">Simpan activity</button> <button class="alt" id="f-new">Baru</button> <button class="bad" id="f-del" hidden>Hapus</button></div>
+  <div class="msg" id="f-msg"></div>
+</section>
+
+<section id="p-month" hidden>
+  <div class="row"><div><label for="m-model">Model</label><select id="m-model"></select></div><div><label for="m-month">Periode</label><input type="month" id="m-month"></div>
+    <div><label for="m-shift">Shift</label><select id="m-shift"><option value="ALL">Semua shift</option><option value="RED">RED</option><option value="WHITE">WHITE</option><option value="NON">NON SHIFT</option></select></div>
+    <div style="align-self:end"><button id="m-print" class="alt">Cetak / PDF</button> <button id="m-save">Simpan scrap &amp; nama</button></div></div>
+  <p class="mut">Data diambil otomatis dari Daily Record. Kolom corrective dan preventive action diambil dari Informasi Defect bulan tersebut.</p><div class="msg" id="m-msg"></div>
+  <div id="m-act" class="card" hidden></div>
+  <div id="m-rep" class="mrep">
+    <div class="mh">
+      <div class="mlogo"><img src="logo.png" alt="" onerror="this.hidden=true"><b>PT. BONECOM TRICOM</b><i>Quality Assurance Dept.</i></div>
+      <div class="mtitle"><h1>MONTHLY REPORT</h1><b>( RECORDING OF DATA DEFECT )</b><div id="m-line"></div></div>
+      <div><table class="mt"><tr><td>NO. DOKUMEN</td><td>FM - QA - 002</td></tr><tr><td>REVISI</td><td>00/08-06-2018</td></tr></table>
+        <table class="mt"><tr><th>APPROVED</th><th>CHECKED</th><th>PREPARED</th></tr><tr><td style="height:46px;background:#fff"></td><td style="background:#fff"></td><td style="background:#fff"></td></tr>
+          <tr><td style="background:#fff"><input id="m-ap"></td><td style="background:#fff"><input id="m-ck"></td><td style="background:#fff"><input id="m-pr"></td></tr></table></div>
+    </div>
+    <div class="mrow"><div><div class="mtag">MONTHLY TENDENCY</div><canvas id="m-c1" height="115"></canvas></div>
+      <div><div class="mbox" id="m-per"></div><div class="mbox" id="m-cus"></div><div class="mbox" id="m-tg"></div></div></div>
+    <div class="scroll"><table id="m-t1" class="mt"></table></div>
+    <div class="mrow2">
+      <div><div class="mtag">WEEKLY TENDENCY</div><canvas id="m-c2" height="150"></canvas><table id="m-t2" class="mt"></table></div>
+      <div><canvas id="m-c3" height="120"></canvas><div class="scroll"><table id="m-t3" class="mt"></table></div></div>
+      <div><table id="m-ng" class="mt"></table></div>
+    </div>
+    <div class="scroll" style="margin-top:14px"><table id="m-prob" class="mt mp"></table></div>
   </div>
-  <div id="d-sum" class="mut"></div><p class="mut" id="d-leg"></p>
-  <div class="scroll"><table id="d-week"></table></div>
-  <canvas id="d-chart" height="120" aria-label="Defect persen per minggu terhadap target"></canvas>
-  <h3>Trend pencapaian 12 bulan</h3>
-  <canvas id="d-trend" height="120" aria-label="Defect persen per bulan terhadap target"></canvas>
-  <h3>Pareto defect per minggu</h3><div class="pgrid" id="d-wk"></div>
-  <h3>Pareto defect 1 bulan</h3><canvas id="d-pm" height="120"></canvas>
-  <h3>Pareto defect 1 tahun</h3><canvas id="d-py" height="120"></canvas>
-  <div id="d-posbox" hidden>
-    <h3>Evaluasi pos (manpower): pos penyumbang defect terbanyak</h3><div class="scroll"><table id="d-ptab"></table></div>
-    <h3>Pareto pos per minggu</h3><div class="pgrid" id="d-wp"></div>
-    <h3>Pareto pos 1 bulan</h3><canvas id="d-pp" height="120"></canvas>
-    <h3>Defect per pos (1 bulan)</h3><canvas id="d-ps" height="140"></canvas>
-    <h3>Pareto pos 1 tahun</h3><canvas id="d-pyp" height="120"></canvas>
+  <div id="m-extra">
+    <h3>Analisis tambahan (tidak ikut tercetak)</h3>
+    <h3 style="font-size:14px">Pareto defect per minggu</h3><div class="pgrid" id="d-wk"></div>
+    <div id="d-posbox" hidden>
+      <h3 style="font-size:14px">Evaluasi pos (manpower): pos penyumbang defect terbanyak</h3><div class="scroll"><table id="d-ptab"></table></div>
+      <h3 style="font-size:14px">Pareto pos per minggu</h3><div class="pgrid" id="d-wp"></div>
+      <h3 style="font-size:14px">Pareto pos 1 bulan</h3><canvas id="d-pp" height="120"></canvas>
+      <h3 style="font-size:14px">Defect per pos (1 bulan)</h3><canvas id="d-ps" height="140"></canvas>
+    </div>
   </div>
-  <h3>Top 3 defect</h3><div id="d-top"></div><div class="msg" id="d-msg"></div>
 </section>
 
 <section id="p-info" hidden><h2>Informasi defect</h2>
@@ -126,18 +186,18 @@ button{width:auto;background:var(--acc);color:#fff;border-color:var(--acc);curso
   <button id="s-setpw">Set password</button>
   <div class="msg" id="s-msg"></div>
 </section>
-</main>
+</main></div>
 
 <script>
 // ===== ISI DUA BARIS INI =====
 const API_URL = 'https://script.google.com/macros/s/AKfycbz2EjhFfZ9gwrOymG4iY9pSllWtH80hFpnmJRJJcfhd7A37SyPEPjijmLEFv9h2dDAM/exec';
 const CLIENT_ID = '712469974051-mga8dfdn0klfts2p2b0hj5jk703ob0qv.apps.googleusercontent.com';
 // =============================
-const $ = id => document.getElementById(id);  
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = v => (v * 100).toFixed(2) + '%';
 const ROLE = { inspector:'Inspector', grouphead:'Group Head', staffqa:'Staff QA', admin:'Admin', production:'Produksi', prodhead:'Atasan Produksi', manager:'Manager' };
-const PAGES = ['p-over','p-input','p-dash','p-info','p-set'];
+const PAGES = ['p-over','p-input','p-month','p-year','p-week','p-fix','p-info','p-set'];
 let token = '', session = sessionStorage.getItem('qs') || '', cfg = null, SET = null, charts = {};
 const mod = c => cfg.models.find(m => m.model === c);
 const mopts = () => cfg.models.map(m => `<option value="${esc(m.model)}">${esc(m.model)} - ${esc(m.line)}</option>`).join('');
@@ -169,20 +229,21 @@ async function start() {
   const tabs = [];
   const view = ['inspector','grouphead','staffqa','admin','prodhead','manager'].includes(r), inp = ['inspector','grouphead','staffqa','admin'].includes(r);
   if (view) tabs.push(['p-over','Ringkasan']);
-  if (inp) tabs.push(['p-input','Input daily']);
-  if (view) tabs.push(['p-dash','Dashboard']);
-  if (r !== 'inspector') tabs.push(['p-info','Informasi defect']);
+  if (inp) tabs.push(['p-input','Daily Record']);
+  if (view) tabs.push(['p-month','Monthly Report'], ['p-year','Trend Tahunan'], ['p-week','Monitoring Mingguan']);
+  if (view || r === 'production') tabs.push(['p-fix','Rekap Perbaikan']);
+  if (r !== 'inspector') tabs.push(['p-info','Informasi Defect']);
   if (r === 'admin') tabs.push(['p-set','Pengaturan']);
   $('tabs').hidden = false; $('tabs').innerHTML = tabs.map(t => `<button data-p="${t[0]}">${t[1]}</button>`).join('');
   $('tabs').onclick = e => { if (e.target.dataset.p) show(e.target.dataset.p); };
   if (inp) initInput();
-  ['d-model'].forEach(i => $(i).innerHTML = mopts());
+  ['y-model','w-model','f-model','m-model'].forEach(i => $(i).innerHTML = mopts());
   show(tabs[0][0]);
 }
 function show(p) {
   PAGES.forEach(i => $(i).hidden = i !== p);
   [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  ({ 'p-over':loadOver, 'p-dash':loadDash, 'p-info':loadInfo, 'p-set':loadSet }[p] || (() => {}))();
+  ({ 'p-over':loadOver, 'p-month':loadMonth, 'p-year':loadYear, 'p-week':loadWeek, 'p-fix':loadFix, 'p-info':loadInfo, 'p-set':loadSet }[p] || (() => {}))();
 }
 const noModel = id => { say(id, 'Belum ada model yang bisa Anda akses. Hubungi Admin.', true); };
 
@@ -213,7 +274,7 @@ async function loadOver() {
     $('o-act').onclick = async e => { if (!e.target.dataset.auto || !confirm('Buat draft informasi defect (defect tertinggi) untuk semua model yang tidak achieve pada bulan ini?')) return;
       try { const r = await api('infoAuto', { month:$('o-month').value }); say('o-msg', r.made.length + ' draft dibuat' + (r.skip.length ? ', ' + r.skip.length + ' sudah ada.' : '.')); if (r.made.length) { openId = r.made[0]; show('p-info'); } }
       catch (x) { say('o-msg', x.message, true); } };
-    $('o-tab').onclick = e => { if (e.target.dataset.open) { $('d-model').value = e.target.dataset.open; $('d-month').value = $('o-month').value; show('p-dash'); } };
+    $('o-tab').onclick = e => { if (e.target.dataset.open) { $('m-model').value = e.target.dataset.open; $('m-month').value = $('o-month').value; show('p-month'); } };
     say('o-msg', L.length ? '' : 'Belum ada model.', !L.length);
     yearly($('o-month').value.slice(0, 4), 'ALL').then(y => {
       const R = cfg.models.map(m => ({ m:m.model, top:(y.models[m.model] || [])[0] })).filter(x => x.top);
@@ -223,90 +284,236 @@ async function loadOver() {
   } catch (e) { say('o-msg', e.message, true); }
 }
 
-/* ---- Input daily ---- */
+/* ---- Daily Record (FM-QA-005) ---- */
+const SLOT = [['07.15-09.30', '20.00-22.00'], ['09.40-11.45', '22.10-24.00'], ['12.30-14.30', '00.30-02.30'], ['14.40-16.00', '02.40-05.00'], ['16.00-', '05.15-']];
+const CODE = i => String.fromCharCode(65 + i), DAYS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU', 'MINGGU'], BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const PALX = ['#0f4c81', '#ed7d31', '#1b7f4b', '#b3261e', '#7b5ea7', '#e0a800', '#2a9d8f', '#6c757d', '#c2185b', '#00838f'];
+const sumA = a => a.reduce((x, y) => x + (y || 0), 0);
+function collect(m) {
+  const q = (i, k) => Number(document.querySelector(`.rq[data-p="${i}"][data-k="${k}"]`).value || 0), R = {};
+  m.parts.forEach((p, i) => { const ps = document.querySelector(`.rp[data-p="${i}"]`);
+    R[p.name] = { tc:q(i, 'tc'), t:SLOT.map((_, k) => q(i, 't' + k)), defects:Object.fromEntries(m.defects.map((d, k) => [d, q(i, 'd' + k)])), pos:ps ? ps.value : '', note:document.querySelector(`.rn[data-p="${i}"]`).value }; });
+  return R;
+}
+function pareto3(m, R) {   // 3 defect tertinggi + part dengan qty terbanyak + pos part tsb
+  const dv = (p, d) => ((R[p.name] || { defects:{} }).defects[d] || 0), tot = m.defects.map(d => sumA(m.parts.map(p => dv(p, d)))), all = sumA(tot); let cum = 0;
+  return m.defects.map((d, k) => k).filter(k => tot[k] > 0).sort((a, b) => tot[b] - tot[a] || a - b).slice(0, 3).map(k => {
+    let best = 0, bp = m.parts[0]; m.parts.forEach(p => { const v = dv(p, m.defects[k]); if (v > best) { best = v; bp = p; } });
+    const pc = all ? tot[k] / all : 0; cum += pc; return { defect:m.defects[k], code:CODE(k), qty:tot[k], pct:pc, cum, part:bp.name, partNo:bp.partNo, pos:(R[bp.name] || {}).pos || '' };
+  });
+}
 function initInput() {
   $('i-model').innerHTML = mopts(); $('i-date').value = new Date().toISOString().slice(0, 10);
-  $('i-model').onchange = fillInput; ['i-date','i-shift','i-part'].forEach(i => $(i).onchange = loadEntry);
-  $('i-save').onclick = saveEntry; $('i-def').oninput = sumPos; fillInput();
+  ['i-model', 'i-date', 'i-shift'].forEach(i => $(i).onchange = loadRecord); $('i-save').onclick = saveRecord; $('i-tab').oninput = recalc; loadRecord();
 }
-function fillInput() {
+function fillInput() { loadRecord(); }
+async function loadRecord() {
   const m = mod($('i-model').value); if (!m) return noModel('i-msg');
-  $('i-part').innerHTML = m.parts.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
-  $('i-def').innerHTML = m.pos.length   // model memakai pos: isi qty per defect per pos
-    ? '<div class="scroll" style="grid-column:1/-1"><table><tr><th>Defect \\ Pos</th>' + m.pos.map(p => `<th>${esc(p)}</th>`).join('') + '<th>Total</th></tr>' +
-      m.defects.map((d, i) => `<tr><td>${esc(d)}</td>` + m.pos.map((p, j) => `<td><input type="number" class="pq" data-d="${i}" data-p="${j}" min="0" step="1" inputmode="numeric" style="min-width:64px" aria-label="${esc(d)} - ${esc(p)}"></td>`).join('') + `<td id="dt${i}">0</td></tr>`).join('') + '</table></div>'
-    : m.defects.map((d, i) => `<div><label for="df${i}">${esc(d)}</label><input type="number" id="df${i}" min="0" step="1" inputmode="numeric"></div>`).join('');
-  loadEntry();
+  try { const R = await api('getRecord', { model:m.model, date:$('i-date').value, shift:$('i-shift').value }); drawRecord(m, R); say('i-msg', ''); } catch (e) { say('i-msg', e.message, true); }
 }
-function sumPos() {
-  const m = mod($('i-model').value); if (!m || !m.pos.length) return;
-  m.defects.forEach((d, i) => { $('dt' + i).textContent = [...document.querySelectorAll(`.pq[data-d="${i}"]`)].reduce((a, e) => a + Number(e.value || 0), 0); });
+function drawRecord(m, R) {
+  const D = m.defects, hp = m.pos.length, num = (p, k, v) => `<td><input type="number" min="0" step="1" inputmode="numeric" class="rq" data-p="${p}" data-k="${k}" value="${v || ''}"></td>`;
+  let h = '<tr><th rowspan="2">NO</th><th rowspan="2">ITEM CHECK</th><th rowspan="2">PART NO</th><th rowspan="2">TOTAL CHECK</th><th rowspan="2">TOTAL OK</th><th colspan="5">NG PER WAKTU KEJADIAN (pcs)</th><th colspan="' + D.length + '">NG PER JENIS DEFECT (pcs)</th><th rowspan="2">TOTAL NG</th><th rowspan="2">NG RATIO</th><th rowspan="2">RANK PARETO</th><th rowspan="2">CEK</th>' + (hp ? '<th rowspan="2">POS PROSES PENYEBAB</th>' : '') + '<th rowspan="2">POSISI / NOTE</th></tr><tr>' +
+    SLOT.map(s => `<th>${s[0]}<br>${s[1]}</th>`).join('') + D.map((d, i) => `<th>${CODE(i)}<br>${esc(d)}</th>`).join('') + '</tr>';
+  m.parts.forEach((p, i) => { const e = R[p.name] || { tc:'', t:[], defects:{}, pos:'', note:'' };
+    h += `<tr><td>${i + 1}</td><td style="text-align:left;white-space:normal;min-width:190px">${esc(p.name)}</td><td>${esc(p.partNo)}</td>` + num(i, 'tc', e.tc) + `<td id="ok${i}"></td>` + SLOT.map((_, k) => num(i, 't' + k, e.t[k])).join('') + D.map((d, k) => num(i, 'd' + k, e.defects[d])).join('') +
+      `<td id="tg${i}"></td><td id="rt${i}"></td><td id="rk${i}"></td><td id="ck${i}"></td>` + (hp ? `<td><select class="rp" data-p="${i}"><option value=""></option>${m.pos.map(x => `<option${x === e.pos ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></td>` : '') + `<td><input class="rn" data-p="${i}" value="${esc(e.note)}" style="min-width:130px;text-align:left"></td></tr>`; });
+  h += '<tr><td colspan="3"><b>GRAND TOTAL</b></td><td id="g-tc"></td><td id="g-ok"></td>' + SLOT.map((_, k) => `<td id="g-t${k}"></td>`).join('') + D.map((_, k) => `<td id="g-d${k}"></td>`).join('') + '<td id="g-ng"></td><td id="g-rt"></td><td></td><td id="g-ck"></td>' + (hp ? '<td></td>' : '') + '<td></td></tr>';
+  $('i-tab').innerHTML = h; recalc();
 }
-async function loadEntry() {
-  const m = mod($('i-model').value); if (!m || !$('i-part').value) return;
-  try {
-    const e = await api('getEntry', { model:m.model, date:$('i-date').value, shift:$('i-shift').value, part:$('i-part').value });
-    $('i-tc').value = e.tc || '';
-    if (m.pos.length) { document.querySelectorAll('.pq').forEach(el => { el.value = ((e.posData[m.defects[el.dataset.d]] || {})[m.pos[el.dataset.p]]) || ''; }); sumPos(); }
-    else m.defects.forEach((d, i) => $('df' + i).value = e.defects[d] || '');
-    say('i-msg', '');
-  } catch (e) { say('i-msg', e.message, true); }
+function recalc() {
+  const m = mod($('i-model').value); if (!m) return 0; const R = collect(m), ng = {}, G = { tc:0, ng:0, t:SLOT.map(() => 0), d:m.defects.map(() => 0) }; let bad = 0;
+  m.parts.forEach(p => ng[p.name] = sumA(Object.values(R[p.name].defects)));
+  m.parts.forEach((p, i) => { const e = R[p.name], n = ng[p.name], ts = sumA(e.t), cek = ts + n === 0 ? '' : ts === n ? 'OK' : 'BEDA';
+    G.tc += e.tc; G.ng += n; e.t.forEach((v, k) => G.t[k] += v); m.defects.forEach((d, k) => G.d[k] += e.defects[d]); if (cek === 'BEDA') bad++;
+    $('ok' + i).textContent = e.tc ? e.tc - n : ''; $('tg' + i).textContent = n || ''; $('rt' + i).textContent = e.tc && n ? (n / e.tc * 100).toFixed(2) + '%' : '';
+    $('rk' + i).textContent = n ? 1 + m.parts.filter(q => ng[q.name] > n).length : ''; const c = $('ck' + i); c.textContent = cek; c.className = cek === 'OK' ? 'c-ok' : cek === 'BEDA' ? 'c-ng' : ''; });
+  $('g-tc').textContent = G.tc; $('g-ok').textContent = G.tc - G.ng; G.t.forEach((v, k) => $('g-t' + k).textContent = v); G.d.forEach((v, k) => $('g-d' + k).textContent = v);
+  $('g-ng').textContent = G.ng; $('g-rt').textContent = G.tc ? (G.ng / G.tc * 100).toFixed(2) + '%' : ''; $('g-ck').textContent = bad ? bad + ' BEDA' : '';
+  const T = pareto3(m, R);
+  $('i-par').innerHTML = '<tr><th>No</th><th>Part name (terbanyak)</th><th>Part no</th><th>Jenis defect</th><th>Kode</th><th>Qty NG</th><th>%</th><th>Kum. %</th><th>Pos proses penyebab</th></tr>' +
+    (T.length ? T.map((t, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(t.part)}</td><td>${esc(t.partNo)}</td><td>${esc(t.defect)}</td><td>${t.code}</td><td>${t.qty}</td><td>${(t.pct * 100).toFixed(1)}%</td><td>${(t.cum * 100).toFixed(1)}%</td><td>${esc(t.pos) || '-'}</td></tr>`).join('') : '<tr><td colspan="9" class="mut">Belum ada data NG.</td></tr>');
+  return bad;
 }
-async function saveEntry() {
-  const m = mod($('i-model').value); if (!m) return; const defects = {}, posData = {}; let sum = 0;
-  if (m.pos.length) m.defects.forEach((d, i) => { posData[d] = {}; let t = 0;
-    m.pos.forEach((p, j) => { const v = Number(document.querySelector(`.pq[data-d="${i}"][data-p="${j}"]`).value || 0); posData[d][p] = v; t += v; }); defects[d] = t; sum += t; });
-  else m.defects.forEach((d, i) => { const v = Number($('df' + i).value || 0); defects[d] = v; sum += v; });
-  const tc = Number($('i-tc').value || 0);
-  if (sum > tc && !confirm('Total defect (' + sum + ') lebih besar dari total check (' + tc + '). Tetap simpan?')) return;
-  try { await api('saveDaily', { model:m.model, date:$('i-date').value, shift:$('i-shift').value, part:$('i-part').value, tc, defects, posData:m.pos.length ? posData : undefined }); say('i-msg', 'Tersimpan.'); }
+async function saveRecord() {
+  const m = mod($('i-model').value); if (!m) return; const R = collect(m), bad = recalc(), over = m.parts.filter(p => sumA(Object.values(R[p.name].defects)) > R[p.name].tc).length;
+  if ((bad || over) && !confirm((bad ? bad + ' baris CEK BEDA (total waktu tidak sama dengan total jenis defect). ' : '') + (over ? over + ' baris NG melebihi total check. ' : '') + 'Tetap simpan?')) return;
+  try { await api('saveRecord', { model:m.model, date:$('i-date').value, shift:$('i-shift').value, entries:m.parts.map(p => ({ part:p.name, ...R[p.name] })) }); say('i-msg', 'Daily record tersimpan.'); }
   catch (e) { say('i-msg', e.message, true); }
 }
 
-/* ---- Dashboard ---- */
-async function loadDash() {
-  if (!$('d-month').value) $('d-month').value = thisMonth();
-  ['d-model','d-month','d-shift'].forEach(i => $(i).onchange = loadDash);
-  const q = { model:$('d-model').value, month:$('d-month').value, shift:$('d-shift').value };
-  if (!q.model) return noModel('d-msg');
+/* ---- Rekap perbaikan ---- */
+const DEPTS = ['Produksi Sewing', 'Quality Assurance', 'Engineering', 'Maintenance', 'PPIC / Warehouse'];
+let ACTS = [], FIXID = '';
+const fixQ = () => ({ model:$('f-model').value, date:$('f-date').value, shift:$('f-shift').value });
+async function loadFix() {
+  if (!$('f-dept').options.length) {
+    $('f-dept').innerHTML = DEPTS.map(d => `<option>${d}</option>`).join(''); $('f-4m').innerHTML = '<option value=""></option>' + ['Man', 'Machine', 'Method', 'Material'].map(d => `<option>${d}</option>`).join('');
+    $('f-status').innerHTML = ['Open', 'Progress', 'Close'].map(d => `<option>${d}</option>`).join(''); $('f-date').value = new Date().toISOString().slice(0, 10);
+    ['f-model', 'f-date', 'f-shift'].forEach(i => $(i).onchange = loadFix); $('f-save').onclick = saveFix; $('f-del').onclick = delFix; $('f-new').onclick = () => fillFix(null);
+    $('f-ver').disabled = !isQ(); $('f-form').hidden = !['production', 'staffqa', 'grouphead', 'admin'].includes(cfg.role);
+  }
+  const m = mod($('f-model').value); if (!m) return say('f-msg', 'Belum ada model.', true);
   try {
-    const [s, t] = await Promise.all([api('dashboard', q), api('trend', q)]), g = st(s.pct, s.target, s.tc);
-    $('d-sum').innerHTML = `Total check ${s.tc.toLocaleString('id-ID')} pcs, defect ${s.df.toLocaleString('id-ID')} pcs, defect ${pct(s.pct)} (target ${pct(s.target)}) <span class="${g[1]}" style="padding:2px 8px;border-radius:6px">${g[0]}</span>`;
-    $('d-leg').textContent = legend();
-    $('d-week').innerHTML = '<tr><th>Minggu</th><th>Check</th><th>Defect</th><th>Defect %</th><th>Status</th></tr>' + s.weeks.map(w => { const k = st(w.pct, s.target, w.tc);
-      return `<tr><td>Week ${w.week} (${w.from}-${w.to})</td><td>${w.tc}</td><td>${w.df}</td><td class="${k[1]}">${pct(w.pct)}</td><td class="${k[1]}">${k[0]}</td></tr>`; }).join('');
-    draw('d-chart', { data:{ labels:s.weeks.map(w => 'Week ' + w.week), datasets:[
-      { type:'bar', label:'Defect %', data:s.weeks.map(w => +(w.pct * 100).toFixed(2)), backgroundColor:s.weeks.map(w => ({ 'c-ok':'#1b7f4b', 'c-warn':'#e0a800', 'c-ng':'#b3261e' }[st(w.pct, s.target, w.tc)[1]] || '#9aa5b1')) },
-      { type:'line', label:'Target %', data:s.weeks.map(() => s.target * 100), borderColor:'#17202a', borderDash:[6, 4], pointRadius:0 }] },
-      options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'%' } } } } });
-    draw('d-trend', { data:{ labels:t.months.map(m => m.month), datasets:[
-      { type:'line', label:'Defect % per bulan', data:t.months.map(m => m.tc ? +(m.pct * 100).toFixed(2) : null), borderColor:'#0f4c81', backgroundColor:'#0f4c81', tension:.2, spanGaps:true },
-      { type:'line', label:'Target %', data:t.months.map(() => t.target * 100), borderColor:'#b3261e', borderDash:[6, 4], pointRadius:0 }] },
-      options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'%' } } } } });
+    const [rec, acts] = await Promise.all([api('getRecord', fixQ()), api('actList', fixQ())]); ACTS = acts; const T = pareto3(m, rec);
+    $('f-a').innerHTML = '<tr><th>No</th><th>Problem (qty NG)</th><th>Part name (terbanyak)</th><th>Part no</th><th>Jenis defect</th><th>Pos proses penyebab</th><th>% NG</th></tr>' +
+      (T.length ? T.map((t, i) => `<tr><td>${i + 1}</td><td>${t.qty}</td><td style="text-align:left">${esc(t.part)}</td><td>${esc(t.partNo)}</td><td>${esc(t.defect)} (${t.code})</td><td>${esc(t.pos) || '-'}</td><td>${(t.pct * 100).toFixed(1)}%</td></tr>`).join('') : '<tr><td colspan="7" class="mut">Belum ada data NG pada tanggal dan shift ini.</td></tr>');
+    renderFix(); say('f-msg', '');
+  } catch (e) { say('f-msg', e.message, true); }
+}
+function renderFix() {
+  const sc = { Open:'c-ng', Progress:'c-warn', Close:'c-ok' }, wrap = 'style="white-space:normal;text-align:left;min-width:150px"';
+  $('f-b').innerHTML = '<tr><th>Departemen</th><th>No</th><th>Analisa penyebab (4M)</th><th>4M</th><th>Tindakan sementara</th><th>Tindakan permanen</th><th>PIC</th><th>Target</th><th>Status</th><th>Verifikasi QA</th><th>Paraf</th><th></th></tr>' +
+    DEPTS.map(d => { const L = ACTS.filter(a => a.dept === d);
+      return L.length ? L.map(a => `<tr><td style="text-align:left">${esc(d)}</td><td>${esc(a.prob)}</td><td ${wrap}>${esc(a.cause)}</td><td>${esc(a.cat4m)}</td><td ${wrap}>${esc(a.temp)}</td><td ${wrap}>${esc(a.perm)}</td><td>${esc(a.pic)}</td><td>${fmtD(a.target)}</td><td class="${sc[a.status]}">${esc(a.status)}</td><td>${esc(a.verify)}</td><td>${esc(a.receipt)}</td><td><button class="alt" data-fix="${esc(a.id)}">Edit</button></td></tr>`).join('')
+        : `<tr><td style="text-align:left">${esc(d)}</td><td colspan="11" class="mut">belum ada activity</td></tr>`; }).join('');
+  $('f-b').onclick = e => { if (e.target.dataset.fix) fillFix(ACTS.find(a => a.id === e.target.dataset.fix)); }; fillFix(null);
+}
+function fillFix(a) {
+  FIXID = a ? a.id : ''; const f = (i, v) => $(i).value = v || '';
+  f('f-dept', a ? a.dept : DEPTS[0]); f('f-prob', a ? a.prob : '1'); f('f-cause', a && a.cause); f('f-4m', a && a.cat4m); f('f-temp', a && a.temp); f('f-perm', a && a.perm);
+  f('f-pic', a && a.pic); f('f-target', a && a.target); f('f-status', a ? a.status : 'Open'); f('f-ver', a && a.verify); f('f-rec', a && a.receipt); $('f-del').hidden = !a || !isQ();
+}
+async function saveFix() {
+  try { await api('actSave', { ...fixQ(), id:FIXID, prob:$('f-prob').value, dept:$('f-dept').value, cause:$('f-cause').value, cat4m:$('f-4m').value, temp:$('f-temp').value, perm:$('f-perm').value, pic:$('f-pic').value, target:$('f-target').value, status:$('f-status').value, verify:$('f-ver').value, receipt:$('f-rec').value });
+    await loadFix(); say('f-msg', 'Activity tersimpan.'); } catch (e) { say('f-msg', e.message, true); }
+}
+async function delFix() { if (!FIXID || !confirm('Hapus activity ini?')) return; try { await api('actDelete', { id:FIXID, model:$('f-model').value }); await loadFix(); say('f-msg', 'Dihapus.'); } catch (e) { say('f-msg', e.message, true); } }
+
+/* ---- Monitoring mingguan ---- */
+let WK = null;
+async function loadWeek() {
+  if (!$('w-date').value) { $('w-date').value = new Date().toISOString().slice(0, 10); ['w-model', 'w-date'].forEach(i => $(i).onchange = loadWeek); $('w-pick').onclick = saveWeekPick; $('w-tab').onchange = weekEdit; }
+  if (!$('w-model').value) return say('w-msg', 'Belum ada model.', true);
+  try { WK = await api('weekly', { model:$('w-model').value, start:$('w-date').value });
+    WK.sel = (WK.picks && WK.picks.length ? WK.picks : WK.top).concat(WK.all).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3); renderWeek(); say('w-msg', ''); }
+  catch (e) { say('w-msg', e.message, true); }
+}
+function renderWeek() {
+  const dn = WK.days, dm = d => d.slice(8) + '/' + d.slice(5, 7), tcT = sumA(WK.tc), series = [], C = ['#0f4c81', '#ed7d31', '#1b7f4b'];
+  $('w-per').textContent = 'Periode: ' + dm(dn[0]) + ' s/d ' + dm(dn[6]) + ' (Senin-Minggu). Pilih jenis defect di awal minggu, lalu tetap sampai akhir minggu.';
+  let h = '<tr><th>NO</th><th>JENIS DEFECT</th><th>ITEM</th>' + DAYS.map(d => `<th>${d}</th>`).join('') + '<th>TOTAL</th><th>TREND</th></tr><tr><td colspan="3" style="text-align:left">Tanggal</td>' + dn.map(d => `<td>${dm(d)}</td>`).join('') + '<td></td><td></td></tr>' +
+    '<tr><td colspan="3" style="text-align:left">Total check line (pcs)</td>' + WK.tc.map(v => `<td>${v || ''}</td>`).join('') + `<td>${tcT || ''}</td><td></td></tr>`;
+  WK.sel.forEach((d, n) => {
+    const q = WK.defects[d] || dn.map(() => 0), p = q.map((v, i) => WK.tc[i] > 0 ? v / WK.tc[i] : null), pv = p.filter(v => v != null), tq = sumA(q);
+    const tr = pv.length < 2 ? '' : pv[pv.length - 1] < pv[0] ? '<span class="ok">↓ membaik</span>' : pv[pv.length - 1] > pv[0] ? '<span class="ng">↑ memburuk</span>' : '→ tetap';
+    series.push({ label:d, data:p.map(v => v == null ? null : +(v * 100).toFixed(2)), borderColor:C[n], backgroundColor:C[n], tension:.25, spanGaps:true });
+    h += `<tr><td rowspan="3">${n + 1}</td><td rowspan="3" style="text-align:left"><select class="wp" data-n="${n}">${WK.all.map(x => `<option${x === d ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></td><td>Qty NG</td>` + q.map(v => `<td>${v || ''}</td>`).join('') + `<td>${tq || ''}</td><td rowspan="3">${tr}</td></tr>` +
+      '<tr><td>% NG</td>' + p.map(v => `<td>${v == null ? '' : (v * 100).toFixed(2) + '%'}</td>`).join('') + `<td>${tcT ? (tq / tcT * 100).toFixed(2) + '%' : ''}</td></tr>` +
+      '<tr><td>Activity / catatan</td>' + dn.map(day => `<td><input class="wn" data-n="${n}" data-d="${day}" value="${esc(WK.notes[d + '|' + day])}" style="min-width:110px"></td>`).join('') + '<td></td></tr>';
+  });
+  $('w-tab').innerHTML = h;
+  draw('w-chart', { type:'line', data:{ labels:DAYS, datasets:series }, options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'% NG' } } } } });
+}
+async function weekEdit(e) {
+  const n = e.target.dataset.n; if (n === undefined) return;
+  if (e.target.classList.contains('wp')) { WK.sel[n] = e.target.value; return renderWeek(); }
+  const d = WK.sel[n], day = e.target.dataset.d;
+  try { await api('weeklyNote', { model:$('w-model').value, date:day, defect:d, note:e.target.value }); WK.notes[d + '|' + day] = e.target.value; say('w-msg', 'Catatan tersimpan.'); } catch (x) { say('w-msg', x.message, true); }
+}
+async function saveWeekPick() { try { await api('weeklyPick', { model:$('w-model').value, start:WK.days[0], picks:WK.sel }); say('w-msg', 'Pilihan defect minggu ini tersimpan.'); } catch (e) { say('w-msg', e.message, true); } }
+
+/* ---- Monthly Report (FM-QA-002) ---- */
+const lblPlugin = { id:'lbl', afterDatasetsDraw(c) { const x = c.ctx; c.data.datasets.forEach((d, di) => { if (!d.lbl) return;
+  c.getDatasetMeta(di).data.forEach((p, i) => { const v = d.data[i]; if (v == null) return; x.save(); x.font = '600 10px sans-serif'; x.textAlign = 'center'; x.fillStyle = d.lbl === 'pct' ? '#c0392b' : '#17202a'; x.fillText(d.lbl === 'pct' ? v + '%' : v + ' Pcs', p.x, p.y - 6); x.restore(); }); }); } };
+async function loadMonth() {
+  if (!$('m-month').value) { $('m-month').value = thisMonth(); ['m-model', 'm-month', 'm-shift'].forEach(i => $(i).onchange = loadMonth); $('m-print').onclick = printMonth; $('m-save').onclick = saveMonth;
+    $('m-ng').oninput = e => { if (e.target.id === 'm-scrap') { const tc = Number(e.target.dataset.tc); $('m-sp').textContent = tc ? (Number(e.target.value || 0) / tc * 100).toFixed(3) : ''; } }; }
+  const mdl = $('m-model').value; if (!mdl) return say('m-msg', 'Belum ada model.', true);
+  const mo = $('m-month').value, yr = mo.slice(0, 4), m = mod(mdl), q = isQ(), sh = $('m-shift').value;
+  try {
+    const [s, y, meta, infos] = await Promise.all([api('dashboard', { model:mdl, month:mo, shift:sh }), api('yearReport', { model:mdl, year:yr, shift:sh }), api('monthMeta', { model:mdl, month:mo }), api('infoList').catch(() => [])]);
+    const tg = s.target, cls = (p, tc) => st(p, tg, tc)[1], MN = BLN.map(b => b.toUpperCase());
+    $('m-line').textContent = 'LINE : ' + (m.line || '').toUpperCase() + (sh === 'ALL' ? '' : '  (SHIFT ' + (sh === 'NON' ? 'NON SHIFT' : sh) + ')'); $('m-cus').innerHTML = 'CUSTOMER<br>' + esc((m.customer || '').toUpperCase());
+    $('m-per').textContent = 'PERIODE : ' + new Date(+yr, +mo.slice(5) - 1, 1).toLocaleDateString('id-ID', { month:'long', year:'numeric' }).toUpperCase(); $('m-tg').textContent = 'TARGET DEFECT ' + (tg * 100).toFixed(2) + ' %';
+    [['m-ap', 'approved'], ['m-ck', 'checked'], ['m-pr', 'prepared']].forEach(k => { $(k[0]).value = meta[k[1]]; $(k[0]).disabled = !q; });
+    // 1) tendency bulanan
+    const acc = [], av = y.months.map(mm => { if (!mm.tc) return null; acc.push(mm.pct); return sumA(acc) / acc.length; }), rw = (lab, f) => `<tr><td>${lab}</td>` + y.months.map((mm, i) => `<td>${f(mm, i)}</td>`).join('') + '</tr>';
+    $('m-t1').innerHTML = '<tr><th>MONTH</th>' + MN.map(b => `<th>${b}</th>`).join('') + '</tr>' + rw('TOTAL CHECK', mm => mm.tc || '') + rw('TOTAL DEFECT', mm => mm.tc ? mm.df : '') +
+      rw('% DEFECT', mm => mm.tc ? `<span class="${cls(mm.pct, mm.tc)}" style="padding:1px 6px">${(mm.pct * 100).toFixed(2)}</span>` : '') + rw('% AVERAGE', (mm, i) => av[i] == null ? '' : (av[i] * 100).toFixed(2)) + rw('Ppm DEFECT', mm => mm.tc ? (mm.pct * 1e6).toFixed(0) : '');
+    draw('m-c1', { data:{ labels:MN, datasets:[{ type:'bar', label:'DEFECT ( Pcs )', data:y.months.map(mm => mm.tc ? mm.df : null), backgroundColor:'#5b9bd5', yAxisID:'y', lbl:'pcs' },
+      { type:'line', label:'DEFECT RATIO ( % )', data:y.months.map(mm => mm.tc ? +(mm.pct * 100).toFixed(2) : null), borderColor:'#17202a', backgroundColor:'#17202a', yAxisID:'y1', lbl:'pct', spanGaps:true },
+      { type:'line', label:'DEFECT TARGET', data:MN.map(() => +(tg * 100).toFixed(2)), borderColor:'#b3261e', borderDash:[5, 4], pointRadius:0, yAxisID:'y1' }] },
+      options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'DEFECT ( PCS )' } }, y1:{ position:'right', beginAtZero:true, grid:{ drawOnChartArea:false }, title:{ display:true, text:'DEFECT RATIO ( % )' } } } }, plugins:[lblPlugin] });
+    // 2) tendency mingguan
+    const wk = (lab, f) => `<tr><td>${lab}</td>` + s.weeks.map(w => `<td>${f(w)}</td>`).join('') + '</tr>';
+    $('m-t2').innerHTML = '<tr><th>DATE</th>' + s.weeks.map(w => `<th>WEEK ${w.week}</th>`).join('') + '</tr>' + wk('TOTAL CHECK', w => w.tc || '') + wk('TOTAL DEFECT', w => w.tc ? w.df : '') +
+      wk('DEFECT RATIO ( % )', w => w.tc ? `<span class="${cls(w.pct, w.tc)}" style="padding:1px 6px">${(w.pct * 100).toFixed(2)}</span>` : '');
+    draw('m-c2', { data:{ labels:s.weeks.map(w => 'WEEK ' + w.week), datasets:[{ type:'bar', label:'TOTAL DEFECT ( Pcs )', data:s.weeks.map(w => w.tc ? w.df : null), backgroundColor:'#2f75b5', yAxisID:'y', lbl:'pcs' },
+      { type:'line', label:'DEFECT RATIO ( % )', data:s.weeks.map(w => w.tc ? +(w.pct * 100).toFixed(2) : null), borderColor:'#17202a', backgroundColor:'#17202a', yAxisID:'y1', lbl:'pct' }] },
+      options:{ scales:{ y:{ beginAtZero:true }, y1:{ position:'right', beginAtZero:true, grid:{ drawOnChartArea:false } } } }, plugins:[lblPlugin] });
+    // 3) pareto
+    const tot = s.df; let cum = 0;
+    $('m-t3').innerHTML = '<tr><th>DEFECT LIST</th>' + s.all.map(d => `<th style="font-size:10px">${esc(d.defect)}</th>`).join('') + '<th>TOTAL</th></tr><tr><td>TOTAL DEFECT ( Pcs )</td>' + s.all.map(d => `<td>${d.qty}</td>`).join('') + `<td><b>${tot}</b></td></tr>` +
+      '<tr><td>PARETO DEFECT ( % )</td>' + s.all.map(d => `<td>${tot ? (d.qty / tot * 100).toFixed(2) : ''}</td>`).join('') + '<td></td></tr><tr><td>KUMULATIF ( % )</td>' + s.all.map(d => { cum += d.qty; return `<td>${tot ? (cum / tot * 100).toFixed(1) : ''}</td>`; }).join('') + '<td></td></tr>';
+    pareto('m-c3', s.all, 'PARETO DEFECT');
+    // 4) NG allowance (scrap)
+    const sp = meta.scrap === '' ? '' : (Number(meta.scrap) / (s.tc || 1) * 100).toFixed(3);
+    $('m-ng').innerHTML = `<tr><th colspan="2">NG ALLOWANCE</th></tr><tr><td>TOTAL CHECK</td><td>${s.tc || ''}</td></tr><tr><td>TOTAL NG</td><td><input type="number" min="0" step="1" id="m-scrap" data-tc="${s.tc}" value="${esc(meta.scrap)}"${q ? '' : ' disabled'}></td></tr><tr><td>% SCRAP</td><td id="m-sp">${sp}</td></tr>`;
+    // 5) problem - cause - corrective - preventive (dari Informasi Defect bulan ini)
+    const I = (infos || []).filter(x => x.model === mdl && x.month === mo).sort((a, b) => Number(a.rank) - Number(b.rank)), nl = t => esc(t).replace(/\n/g, '<br>');
+    const rows = I.length ? I.map(x => `<tr><td><b>${esc(x.defect)}</b><br>${esc(x.part)} (${esc(x.partNo)})<br>${esc(x.qty)} pcs${x.pos ? ', ' + esc(x.pos) : ''}</td><td>${nl(x.cause)}</td><td>${nl(x.corrective)}</td><td>${nl(x.preventive)}</td><td>${esc(x.effective) || fmtD(x.repliedAt)}</td><td>${esc(x.repliedBy)}</td><td>${x.conclusion ? '<b>' + esc(x.conclusion) + '</b> ' + nl(x.comment) : '<span class="mut">' + esc(x.status) + '</span>'}</td></tr>`).join('')
+      : s.top.map(t => `<tr><td><b>${esc(t.defect)}</b><br>${esc(t.part)} (${esc(t.partNo)})<br>${t.qty} pcs</td><td colspan="6" class="mut">Belum ada informasi defect untuk problem ini. Buat dari menu Informasi Defect.</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Belum ada data defect pada bulan ini.</td></tr>';
+    $('m-prob').innerHTML = '<tr><th>PROBLEM DEFECT</th><th>CAUSE</th><th>CORECTIVE ACTION</th><th>PREVENTIVE ACTION</th><th>DATE</th><th>PIC</th><th>EVALUATION</th></tr>' + rows;
+    // tombol buat informasi defect untuk 3 defect tertinggi (hanya pada Semua shift)
+    const mgr = ['grouphead', 'staffqa', 'admin'].includes(cfg.role) && sh === 'ALL';
+    $('m-act').hidden = !s.top.length;
+    $('m-act').innerHTML = '<b>Informasi Defect bulan ini</b> <span class="mut">(3 defect tertinggi)</span>' + s.top.map((x, i) => { const ex = (infos || []).find(z => z.model === mdl && z.month === mo && Number(z.rank) === i + 1);
+      return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>#${i + 1} ${esc(x.defect)}</b> - ${x.qty} pcs<span class="mut"> | ${esc(x.part)} (${esc(x.partNo)})${x.topPos && x.topPos !== '(tanpa pos)' ? ', pos ' + esc(x.topPos) : ''}</span><br>` +
+        (ex ? `<span class="tag">${esc(ex.status)}</span> <button class="alt" data-open="${esc(ex.id)}">Buka informasi</button>` : mgr ? `<button data-send="${i + 1}">Buat informasi defect</button>` : '<span class="mut">belum dibuat</span>') + '</div>'; }).join('');
+    $('m-act').onclick = async e => { const r = e.target.dataset.send, o = e.target.dataset.open; if (o) { openId = o; return show('p-info'); }
+      if (!r || !confirm('Buat draft informasi defect rank ' + r + ' untuk model ' + mdl + '?')) return;
+      try { const n = await api('infoCreate', { model:mdl, month:mo, rank:r }); openId = n.id; show('p-info'); } catch (x) { say('m-msg', x.message, true); } };
+    // analisis tambahan: Pareto per minggu dan analisis pos
     $('d-wk').innerHTML = s.wdef.map((_, i) => `<canvas id="d-w${i}" height="200"></canvas>`).join('');
     s.wdef.forEach((l, i) => pareto('d-w' + i, l, 'Week ' + (i + 1) + (l.length ? '' : ' (belum ada defect)')));
-    pareto('d-pm', s.all, 'Pareto defect ' + q.month);
-    const hasPos = (mod(q.model).pos || []).length, pp = l => l.map(x => ({ defect:x.pos, qty:x.qty })), PAL = ['#0f4c81', '#ed7d31', '#1b7f4b', '#b3261e', '#7b5ea7', '#e0a800', '#2a9d8f', '#6c757d', '#c2185b', '#00838f'];
-    $('d-posbox').hidden = !hasPos;
+    const hasPos = (m.pos || []).length, pp = l => l.map(x => ({ defect:x.pos, qty:x.qty })); $('d-posbox').hidden = !hasPos;
     if (hasPos) {
       $('d-ptab').innerHTML = '<tr><th>Pos</th><th>Total defect (pcs)</th><th>% dari total</th><th>Defect terbanyak di pos ini</th></tr>' + s.posAll.map(p => {
         const b = s.all.map(x => ({ d:x.defect, n:(x.pos.find(z => z.pos === p.pos) || { qty:0 }).qty })).sort((a, z) => z.n - a.n)[0];
         return `<tr><td>${esc(p.pos)}</td><td>${p.qty}</td><td>${s.df ? (p.qty / s.df * 100).toFixed(1) : 0}%</td><td>${b && b.n ? esc(b.d) + ' (' + b.n + ')' : '-'}</td></tr>`; }).join('');
       $('d-wp').innerHTML = s.wpos.map((_, i) => `<canvas id="d-wpc${i}" height="200"></canvas>`).join('');
       s.wpos.forEach((l, i) => pareto('d-wpc' + i, pp(l), 'Pos Week ' + (i + 1) + (l.length ? '' : ' (belum ada defect)')));
-      pareto('d-pp', pp(s.posAll), 'Pareto pos ' + q.month);
+      pareto('d-pp', pp(s.posAll), 'Pareto pos ' + mo);
       const top = s.all.slice(0, 8);
-      draw('d-ps', { type:'bar', data:{ labels:top.map(x => x.defect), datasets:s.posAll.map((p, i) => ({ label:p.pos, data:top.map(x => (x.pos.find(z => z.pos === p.pos) || { qty:0 }).qty), backgroundColor:PAL[i % PAL.length] })) },
+      draw('d-ps', { type:'bar', data:{ labels:top.map(x => x.defect), datasets:s.posAll.map((p, i) => ({ label:p.pos, data:top.map(x => (x.pos.find(z => z.pos === p.pos) || { qty:0 }).qty), backgroundColor:PALX[i % PALX.length] })) },
         options:{ scales:{ x:{ stacked:true }, y:{ stacked:true, beginAtZero:true } } } });
     }
-    yearly(q.month.slice(0, 4), q.shift).then(y => { pareto('d-py', y.models[q.model] || [], 'Pareto defect tahun ' + q.month.slice(0, 4)); if (hasPos) pareto('d-pyp', pp((y.pos || {})[q.model] || []), 'Pareto pos tahun ' + q.month.slice(0, 4)); }).catch(() => {});
-    const mgr = ['grouphead','staffqa','admin'].includes(cfg.role) && q.shift === 'ALL';
-    $('d-top').innerHTML = s.top.length ? s.top.map((x, i) => `<div class="card"><b>#${i + 1} ${esc(x.defect)}</b> - ${x.qty} pcs<br><span class="mut">Part tertinggi: ${esc(x.part)} (${esc(x.partNo)}), ${x.partQty} pcs${x.topPos && x.topPos !== '(tanpa pos)' ? '<br>Pos terbanyak: <b>' + esc(x.topPos) + '</b> (' + x.topPosQty + ' pcs)' : ''}</span>
-      ${mgr ? `<br><button data-send="${i + 1}" style="margin-top:8px">Buat informasi defect</button>` : ''}</div>`).join('') : '<p class="mut">Belum ada data defect pada pilihan ini.</p>';
-    $('d-top').onclick = async e => { const r = e.target.dataset.send; if (!r || !confirm('Buat draft informasi defect rank ' + r + ' untuk model ' + q.model + '?')) return;
-      try { const o = await api('infoCreate', { model:q.model, month:q.month, rank:r }); openId = o.id; show('p-info'); } catch (x) { say('d-msg', x.message, true); } };
-    say('d-msg', '');
-  } catch (e) { say('d-msg', e.message, true); }
+    say('m-msg', '');
+  } catch (e) { say('m-msg', e.message, true); }
+}
+async function saveMonth() {
+  try { await api('monthMetaSave', { model:$('m-model').value, month:$('m-month').value, scrap:$('m-scrap') ? $('m-scrap').value : '', approved:$('m-ap').value, checked:$('m-ck').value, prepared:$('m-pr').value }); say('m-msg', 'Tersimpan.'); }
+  catch (e) { say('m-msg', e.message, true); }
+}
+function printMonth() {
+  const s = document.createElement('style'); s.textContent = '@page{size:A4 landscape;margin:8mm}'; document.head.appendChild(s); document.body.classList.add('pm');
+  window.onafterprint = () => { document.body.classList.remove('pm'); s.remove(); window.onafterprint = null; }; window.print();
+}
+
+/* ---- Trend tahunan ---- */
+const valPlugin = { id:'val', afterDatasetsDraw(c) { const x = c.ctx; c.getDatasetMeta(0).data.forEach((b, i) => { const v = c.data.datasets[0].data[i]; if (v) { x.save(); x.fillStyle = '#17202a'; x.font = '600 11px sans-serif'; x.textAlign = 'center'; x.fillText(v.toFixed(2) + '%', b.x, b.y - 6); x.restore(); } }); } };
+async function loadYear() {
+  if (!$('y-year').value) { $('y-year').value = new Date().getFullYear(); ['y-model', 'y-year', 'y-shift'].forEach(i => $(i).onchange = loadYear); }
+  const q = { model:$('y-model').value, year:$('y-year').value, shift:$('y-shift').value }; if (!q.model) return say('y-msg', 'Belum ada model.', true);
+  try {
+    const y = await api('yearReport', q), tg = y.target, wd = y.months.filter(m => m.tc > 0), TC = sumA(wd.map(m => m.tc)), DF = sumA(wd.map(m => m.df)), avg = TC ? DF / TC : 0, g = st(avg, tg, TC);
+    const best = wd.slice().sort((a, b) => a.pct - b.pct)[0], worst = wd.slice().sort((a, b) => b.pct - a.pct)[0], okN = wd.filter(m => m.pct <= tg + 1e-9).length, tot = sumA(y.defects.map(d => d.total)), top = y.defects[0];
+    $('y-kpi').innerHTML = [['Rata-rata defect setahun', TC ? pct(avg) : '-', g[1], 'target ' + pct(tg)], ['Bulan terbaik', best ? BLN[best.m - 1] + ' ' + pct(best.pct) : '-', '', 'paling sedikit defect'],
+      ['Bulan perlu perhatian', worst ? BLN[worst.m - 1] + ' ' + pct(worst.pct) : '-', worst && worst.pct > tg ? 'c-ng' : '', 'paling banyak defect'], ['Bulan achieve', wd.length ? okN + ' dari ' + wd.length : '-', '', 'bulan memenuhi target'],
+      ['Defect terbanyak', top ? top.defect : '-', '', top && tot ? Math.round(top.total / tot * 100) + '% dari semua defect' : '']].map(k => `<div class="${k[2]}"><span class="mut">${esc(k[0])}</span><b>${esc(k[1])}</b><small>${esc(k[3])}</small></div>`).join('');
+    $('y-sum').textContent = wd.length ? `Tahun ${q.year}: ${okN} dari ${wd.length} bulan yang datanya terisi memenuhi target ${pct(tg)}. ` + (top ? `Defect yang paling sering muncul adalah ${top.defect}.` : '') : 'Belum ada data pada tahun ini.';
+    draw('y-m', { data:{ labels:BLN, datasets:[{ type:'bar', label:'Defect %', data:y.months.map(m => m.tc ? +(m.pct * 100).toFixed(2) : null), borderRadius:6,
+      backgroundColor:y.months.map(m => ({ 'c-ok':'#2e9e5f', 'c-warn':'#f0b400', 'c-ng':'#d64541' }[st(m.pct, tg, m.tc)[1]] || '#cfd6dd')) },
+      { type:'line', label:'Target ' + pct(tg), data:BLN.map(() => +(tg * 100).toFixed(2)), borderColor:'#17202a', borderDash:[6, 4], pointRadius:0 }] }, options:{ scales:{ y:{ beginAtZero:true, title:{ display:true, text:'% defect' } } } }, plugins:[valPlugin] });
+    const T8 = y.defects.slice(0, 8);
+    draw('y-d', { type:'bar', data:{ labels:T8.map(d => d.defect + ' (' + (tot ? Math.round(d.total / tot * 100) : 0) + '%)'), datasets:[{ label:'Qty (pcs)', data:T8.map(d => d.total), backgroundColor:T8.map((_, i) => `rgba(15,76,129,${1 - i * 0.09})`), borderRadius:6 }] }, options:{ indexAxis:'y', plugins:{ legend:{ display:false } } } });
+    const mx = Math.max(1, ...T8.flatMap(d => d.by));
+    $('y-h').innerHTML = '<tr><th>Defect</th>' + BLN.map(b => `<th>${b}</th>`).join('') + '<th>Total</th></tr>' + T8.map(d => `<tr><td style="text-align:left">${esc(d.defect)}</td>` + d.by.map(v => `<td style="background:rgba(214,69,65,${v ? (0.12 + 0.75 * v / mx).toFixed(2) : 0});font-weight:${v ? 600 : 400}">${v || ''}</td>`).join('') + `<td><b>${d.total}</b></td></tr>`).join('');
+    const hp = y.pos.length && !(y.pos.length === 1 && y.pos[0].pos === '(tanpa pos)'); $('y-posbox').hidden = !hp;
+    if (hp) draw('y-p', { type:'doughnut', data:{ labels:y.pos.map(p => p.pos), datasets:[{ data:y.pos.map(p => p.qty), backgroundColor:PALX }] }, options:{ plugins:{ legend:{ position:'right' } } } });
+    say('y-msg', '');
+  } catch (e) { say('y-msg', e.message, true); }
 }
 
 /* ---- Informasi defect (form FM-QA-014) ---- */
@@ -468,7 +675,7 @@ $('p-set').onclick = async e => {
   const model = sec === 'parts' ? $('s-pm').value : sec === 'defects' ? $('s-dm').value : sec === 'pos' ? $('s-posm').value : undefined;
   if (!confirm('Simpan perubahan ' + sec + (model ? ' untuk model ' + model : '') + '? Daftar lama diganti dengan isi kotak ini.')) return;
   try { await api('saveSettings', { section:sec, model, lines:parse($(src).value) });
-    cfg = await api('config'); $('d-model').innerHTML = mopts(); $('i-model').innerHTML = mopts(); fillInput(); await loadSet(); say('s-msg', 'Tersimpan.');
+    cfg = await api('config'); ['i-model','y-model','w-model','f-model','m-model'].forEach(i => $(i).innerHTML = mopts()); fillInput(); await loadSet(); say('s-msg', 'Tersimpan.');
   } catch (x) { say('s-msg', x.message, true); }
 };
 </script>
